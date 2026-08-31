@@ -88,15 +88,16 @@ int main() {
             sleep_ms(5);  // Idle polling rate (ms)
 
             // write buffer to lcd
-            // uint16_t raw = read_adc_smoothed();
-            // char buf[17];
-            // sniprintf(buf, sizeof(buf), "ADC: %d ", raw);
-            // lcd_set_cursor(0, 0);
-            // lcd_print(buf);
-            // sleep_ms(200); // temp, may remove
-
+            uint16_t raw = read_adc_smoothed();
+            char buf[17];
+            sniprintf(buf, sizeof(buf), "ADC: %d ", raw);
             lcd_set_cursor(0, 0);
-            lcd_print(gpio_get(BUTTON_PIN) ? "HIGH.  " : "LOW.  ");
+            lcd_print(buf);
+            sleep_ms(200); // temp, may remove
+
+            // DEBUG ONLY
+            // lcd_set_cursor(0, 0);
+            // lcd_print(gpio_get(BUTTON_PIN) ? "HIGH.  " : "LOW.  ");
         }
     }
 }

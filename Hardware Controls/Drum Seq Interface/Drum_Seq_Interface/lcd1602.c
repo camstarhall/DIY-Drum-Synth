@@ -10,7 +10,7 @@
 static void lcd_write_byte(uint8_t val) {
     // screen and button functionality hangs on this function - to adjust
     uint8_t data = val | LCD_BACKLIGHT;
-    i2c_write_blocking(i2c0, LCD_ADDR, &data, 1, false);
+    i2c_write_timeout_us(i2c0, LCD_ADDR, &data, 1, false, 1000); // 1000 arg is timeout
 }
 
 static void lcd_toggle_enable(uint8_t val) {
