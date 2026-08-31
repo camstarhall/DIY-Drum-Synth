@@ -35,7 +35,9 @@ pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(Drum_Seq_Interface Drum_Seq_Interface.c )
+add_executable(Drum_Seq_Interface Drum_Seq_Interface.c 
+        lcd1602.c
+)
 
 pico_set_program_name(Drum_Seq_Interface "Drum_Seq_Interface")
 pico_set_program_version(Drum_Seq_Interface "0.1")
@@ -48,6 +50,7 @@ pico_enable_stdio_usb(Drum_Seq_Interface 1)
 target_link_libraries(Drum_Seq_Interface
         pico_stdlib
         hardware_adc
+        hardware_i2c
         )
 
 # Add the standard include files to the build

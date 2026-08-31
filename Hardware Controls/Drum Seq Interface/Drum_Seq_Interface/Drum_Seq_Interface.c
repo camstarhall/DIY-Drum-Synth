@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include "pico/stdlib.h"
 #include "hardware/adc.h"
+#include "hardware/i2c.h"
+#include "string.h"
+#include "lcd1602.h"
 
 const uint LED_PINS[] = {1,2,3,4};
 const uint NUM_LEDS = 4;
@@ -27,6 +30,17 @@ bool handle_button_press() {
     return toggled;
 }
 
+uint16_t read_adc_smoothed() {
+    const int num_samples = 10;
+    uint32_t sum = 0;
+
+    for (int i = 0; i < num_samples; i++) {
+        sum += adc_read();
+    }
+
+    return sum / num_samples;
+}
+
 int main() {
 
     // init io
@@ -48,6 +62,14 @@ int main() {
     adc_gpio_init(26);
     adc_select_input(0);
 
+    // init i2c for lcd screen
+    i2c_init(i2c0, 400 * 1000);
+    gpio_set_function(16, GPIO_FUNC_I2C);  // SDA
+    gpio_set_function(17, GPIO_FUNC_I2C);  // SCL
+    gpio_pull_up(16);
+    gpio_pull_up(17);
+    lcd_init();
+
     int step = 0;
 
     while (true) {
@@ -64,9 +86,17 @@ int main() {
             step = (step + 1) % NUM_LEDS;
         } else {
             sleep_ms(5);  // Idle polling rate (ms)
-            uint16_t raw = adc_read();
-            printf("ADC Value: %d\n", raw);
-            sleep_ms(200); // slower enough to not flood console
+
+            // write buffer to lcd
+            // uint16_t raw = read_adc_smoothed();
+            // char buf[17];
+            // sniprintf(buf, sizeof(buf), "ADC: %d ", raw);
+            // lcd_set_cursor(0, 0);
+            // lcd_print(buf);
+            // sleep_ms(200); // temp, may remove
+
+            lcd_set_cursor(0, 0);
+            lcd_print(gpio_get(BUTTON_PIN) ? "HIGH.  " : "LOW.  ");
         }
     }
 }
